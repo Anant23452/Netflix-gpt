@@ -1,60 +1,58 @@
-import React, { useReducer, useRef, useState } from 'react'
-import Header from './Header'
+import { useRef, useState } from 'react';
+import Header from './Header';
 import { checkValidaData } from '../utils/Validate';
 
 function Login() {
-    const [signup, setsignup] = useState(false)
-    const signupHandler = () => {
-        setsignup(!signup);
-    }
-    //useRef for getting the value of the input fields
-    const email =useRef("null");
-    const password =useRef("null");
-    const name =useRef("null");
+  const [signup, setSignup] = useState(false);
+  const [error, setError] = useState(null);
+  const [message, setMessage] = useState("");
+  const email = useRef(null);
+  const password = useRef(null);
+  const name = useRef(null);
 
-    //error showing state
-    const [error,setError]=useState(null);
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const validationError = checkValidaData(
+      email.current?.value,
+      password.current?.value,
+      name.current?.value,
+      { requireName: signup },
+    );
+    setError(validationError);
+    setMessage(validationError ? "" : "Input looks valid. This prototype is not connected to an account service.");
+  };
 
-   const handleButtonClick =()=>{
-        //validation of the from  data 
-        console.log(email.current.value);
-        console.log(password.current.value);
-        console.log(name.current.value);
-  const message= checkValidaData(email.current.value,password.current.value,name.current.value);
-        setError(message);
-   } 
-    return (
-        <div className='relative bg-black-600    ' >
-            <Header />
-            <img className='' src="https://www.techhive.com/wp-content/uploads/2023/10/Netflix-Hintergrund.jpg?quality=50&strip=all " alt="" />
-            <form action="" className='bg-black-500 p-12  absolute top-1/4 left-1/3 flex flex-col gap-4 z-99 w-1/3 h-[70vh] bg-gray-800 bg-opacity-80 items-center '>
-                <h2 className='text-2xl font-bold text-white  '>{signup ? "Sign up" : "Sign in"} </h2>
-                {
-                    signup && (
-                        <input type="text" placeholder='Name' ref={name} className='p-3 rounded-md px-10  bg-transparent border-2 placeholder:text-xl text-zinc-100 ' />
-                    )
-                }
-                <input
-                type="text"
-                placeholder='Email'
-                ref={email}
-                className='p-3 rounded-md px-10  bg-transparent border-2 placeholder:text-x  text-zinc-100 '
-                    />
-                <input type="password" placeholder='Password'   ref={password}  className='p-3 rounded-md px-10 bg-transparent border-2 placeholder:text-xl text-zinc-100  ' />
-                <p className='text-red-600'>{error} </p>
-                < button className='bg-red-600 text-white px-28 py-3 rounded-md text-xl font-bold  ' type='button' onClick={handleButtonClick} >Sign In</button>
-                <div className="flex justify-center items-center gap-4 text-white">
-                    <div className="w-20 border-b-2  "></div>
-                    <p>or</p>
-                    <div className="w-20 border-b-2  "></div>
-                </div>
-                <p className='text-white'>new on netflix?
-                    <span className='text-blue-600 cursor-pointer' onClick={signupHandler}>{signup ? "Sign in" : "Sign up"} </span>
-                </p>
-               
-            </form>
-        </div>
-    )
+  const switchMode = () => {
+    setSignup((current) => !current);
+    setError(null);
+    setMessage("");
+  };
+
+  return (
+    <div className="relative bg-black">
+      <Header />
+      <img src="https://www.techhive.com/wp-content/uploads/2023/10/Netflix-Hintergrund.jpg?quality=50&strip=all" alt="" />
+      <form
+        aria-label={signup ? "Sign-up preview" : "Sign-in preview"}
+        onSubmit={handleSubmit}
+        className="p-6 sm:p-12 absolute top-1/4 left-1/2 -translate-x-1/2 flex flex-col gap-4 z-10 w-[90%] max-w-md bg-gray-800 bg-opacity-80 items-center"
+      >
+        <h2 className="text-2xl font-bold text-white">{signup ? "Sign-up" : "Sign-in"} preview</h2>
+        <p className="text-sm text-gray-200">Form-validation demo. Use sample details; no account is created or accessed.</p>
+        {signup && <input aria-label="Name" type="text" placeholder="Name" ref={name} autoComplete="name" className="p-3 rounded-md w-full bg-transparent border-2 text-zinc-100" />}
+        <input aria-label="Email" type="email" placeholder="Email" ref={email} autoComplete="email" className="p-3 rounded-md w-full bg-transparent border-2 text-zinc-100" />
+        <input aria-label="Password" type="password" placeholder="Password" ref={password} autoComplete={signup ? "new-password" : "current-password"} className="p-3 rounded-md w-full bg-transparent border-2 text-zinc-100" />
+        {error && <p role="alert" className="text-red-400">{error}</p>}
+        {message && <p role="status" className="text-gray-100">{message}</p>}
+        <button className="bg-red-600 text-white px-8 py-3 rounded-md text-xl font-bold" type="submit">
+          {signup ? "Validate sign-up" : "Validate sign-in"}
+        </button>
+        <button className="text-blue-300" type="button" onClick={switchMode}>
+          {signup ? "Switch to sign-in" : "Switch to sign-up"}
+        </button>
+      </form>
+    </div>
+  );
 }
 
-export default Login
+export default Login;
